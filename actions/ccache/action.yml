@@ -1,0 +1,24 @@
+name: C/C++ compiler cache
+description: Cache ccache compiler outputs.
+inputs:
+  cache-key:
+    description: Compiler, SDK, flags, and build configuration identifier.
+    required: true
+  cache-directory:
+    description: ccache directory.
+    required: false
+    default: ~/.cache/ccache
+  cache-version:
+    description: Increment to invalidate this cache namespace.
+    required: false
+    default: '1'
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v6
+      name: Restore and save ccache
+      with:
+        path: ${{ inputs.cache-directory }}
+        key: ${{ runner.os }}-${{ runner.arch }}-ccache-v${{ inputs.cache-version }}-${{ inputs.cache-key }}
+        restore-keys: |
+          ${{ runner.os }}-${{ runner.arch }}-ccache-v${{ inputs.cache-version }}-
