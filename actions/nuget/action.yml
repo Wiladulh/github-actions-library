@@ -10,7 +10,9 @@ runs:
   steps:
     - id: nuget-cache
       shell: bash
-      run: echo "dir=$(dotnet nuget locals global-packages --list | sed 's/^global-packages: //')" >> "$GITHUB_OUTPUT"
+      run: |
+        directory="$(dotnet nuget locals global-packages --list | sed 's/^global-packages: //')"
+        echo "dir=$directory" >> "$GITHUB_OUTPUT"
     - uses: actions/cache@v6
       name: Restore and save NuGet cache
       with:
