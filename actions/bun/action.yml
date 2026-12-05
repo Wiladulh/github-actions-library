@@ -1,0 +1,20 @@
+name: Bun cache
+description: Cache Bun package downloads.
+inputs:
+  cache-version:
+    description: Increment to invalidate this cache namespace.
+    required: false
+    default: '1'
+runs:
+  using: composite
+  steps:
+    - id: bun-cache
+      shell: bash
+      run: echo "dir=$(bun pm cache)" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@v6
+      name: Restore and save Bun cache
+      with:
+        path: ${{ steps.bun-cache.outputs.dir }}
+        key: ${{ runner.os }}-${{ runner.arch }}-bun-v${{ inputs.cache-version }}-${{ hashFiles('**/bun.lock', '**/bun.lockb', '**/package.json') }}
+        restore-keys: |
+          ${{ runner.os }}-${{ runner.arch }}-bun-v${{ inputs.cache-version }}-
