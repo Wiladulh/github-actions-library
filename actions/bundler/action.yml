@@ -12,10 +12,13 @@ inputs:
 runs:
   using: composite
   steps:
+    - id: ruby-version
+      shell: bash
+      run: echo "version=$(ruby -e 'print RUBY_VERSION')" >> "$GITHUB_OUTPUT"
     - uses: actions/cache@v6
       name: Restore and save Bundler gems
       with:
         path: ${{ inputs.cache-path }}
-        key: ${{ runner.os }}-${{ runner.arch }}-bundler-v${{ inputs.cache-version }}-${{ hashFiles('**/Gemfile', '**/Gemfile.lock') }}
+        key: ${{ runner.os }}-${{ runner.arch }}-ruby-${{ steps.ruby-version.outputs.version }}-bundler-v${{ inputs.cache-version }}-${{ hashFiles('**/Gemfile', '**/Gemfile.lock') }}
         restore-keys: |
-          ${{ runner.os }}-${{ runner.arch }}-bundler-v${{ inputs.cache-version }}-
+          ${{ runner.os }}-${{ runner.arch }}-ruby-${{ steps.ruby-version.outputs.version }}-bundler-v${{ inputs.cache-version }}-
