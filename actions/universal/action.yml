@@ -1,0 +1,30 @@
+name: Universal cache
+description: Cache user-selected directories with a custom key.
+inputs:
+  name:
+    description: Cache label.
+    required: true
+  path:
+    description: Paths to cache.
+    required: true
+  key:
+    description: Complete cache key.
+    required: true
+  restore-keys:
+    description: Optional fallback key prefixes.
+    required: false
+    default: ''
+  enable-cross-os-archive:
+    description: Only enable for portable data.
+    required: false
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v6
+      name: Cache ${{ inputs.name }}
+      with:
+        path: ${{ inputs.path }}
+        key: ${{ inputs.key }}
+        restore-keys: ${{ inputs.restore-keys }}
+        enableCrossOsArchive: ${{ inputs.enable-cross-os-archive }}
