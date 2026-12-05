@@ -1,0 +1,19 @@
+name: Haskell Cabal cache
+description: Cache Cabal package downloads and build artifacts.
+inputs:
+  cache-version:
+    description: Increment to invalidate this cache namespace.
+    required: false
+    default: '1'
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v6
+      name: Restore and save Cabal cache
+      with:
+        path: |
+          ~/.cabal/packages
+          ~/.cabal/store
+        key: ${{ runner.os }}-${{ runner.arch }}-cabal-v${{ inputs.cache-version }}-${{ hashFiles('**/*.cabal', '**/cabal.project', '**/cabal.project.freeze') }}
+        restore-keys: |
+          ${{ runner.os }}-${{ runner.arch }}-cabal-v${{ inputs.cache-version }}-
