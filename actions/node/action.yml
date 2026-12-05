@@ -1,0 +1,20 @@
+name: npm cache
+description: Cache npm package downloads, not node_modules.
+inputs:
+  cache-version:
+    description: Increment to invalidate this cache namespace.
+    required: false
+    default: '1'
+runs:
+  using: composite
+  steps:
+    - id: npm-cache
+      shell: bash
+      run: echo "dir=$(npm config get cache)" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@v6
+      name: Restore and save npm cache
+      with:
+        path: ${{ steps.npm-cache.outputs.dir }}
+        key: ${{ runner.os }}-${{ runner.arch }}-npm-v${{ inputs.cache-version }}-${{ hashFiles('**/package-lock.json', '**/npm-shrinkwrap.json') }}
+        restore-keys: |
+          ${{ runner.os }}-${{ runner.arch }}-npm-v${{ inputs.cache-version }}-
