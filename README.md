@@ -7,7 +7,8 @@ Reusable composite actions for dependency caching across languages, package mana
 | Action | Cached data | Ecosystem |
 |---|---|---|
 | universal | User-selected directories | Any custom toolchain |
-| platformio | ~/.platformio and pip cache | Arduino, ESP8266, ESP32, PlatformIO |
+| platformio | ~/.platformio and pip cache | ESP8266, ESP32, PlatformIO |
+| arduino-cli | Arduino CLI data directory | Arduino CLI boards and libraries |
 | python | pip download and wheel cache | Python, pip |
 | node | npm cache | Node.js, npm |
 | pnpm | pnpm content-addressable store | Node.js, pnpm |
@@ -19,6 +20,7 @@ Reusable composite actions for dependency caching across languages, package mana
 | gradle | Gradle dependencies and wrapper | Java, Kotlin, Android Gradle |
 | maven | Maven local repository | Java |
 | composer | Composer package cache | PHP |
+| bundler | Configured vendor/bundle path | Ruby, Bundler |
 | nuget | NuGet global packages | .NET |
 | swift | SwiftPM checkouts/build products | Swift, Xcode |
 | dart | Pub package cache | Dart, Flutter dependencies |
@@ -141,7 +143,7 @@ Most ecosystem actions accept cache-version. Increment it to force a fresh cache
 - Cache entries can be evicted by GitHub due to storage limits or inactivity. Cache is an optimization, not a permanent package mirror or backup.
 - Runtime-specific commands (for example npm, pnpm, dotnet, composer, conan, and deno) must be available before their corresponding action runs. Set up the runtime/toolchain first.
 - The Swift action is intended for macOS runners. The vcpkg action caches binary archives; set VCPKG_DEFAULT_BINARY_CACHE to the same directory in the build job. The Terraform action requires TF_PLUGIN_CACHE_DIR to point at its configured directory. The ccache action requires ccache to be installed and configured in the build job.
-- The Dart action caches pub packages, not the Flutter SDK. The PlatformIO action caches packages and pip downloads, not Python itself.
+- The Dart action caches pub packages, not the Flutter SDK. The PlatformIO action caches packages and pip downloads, not Python itself. The Bundler action expects the workflow to configure BUNDLE_PATH or bundle config path to the same directory as its cache-path input.
 
 ## Security
 
