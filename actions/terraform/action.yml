@@ -1,5 +1,5 @@
 name: Terraform plugin cache
-description: Cache Terraform provider plugins. Configure TF_PLUGIN_CACHE_DIR to this path before running Terraform.
+description: Cache Terraform provider plugins. Set TF_PLUGIN_CACHE_DIR to the same directory in the build job.
 inputs:
   cache-directory:
     description: Directory used by TF_PLUGIN_CACHE_DIR.
@@ -12,8 +12,11 @@ inputs:
 runs:
   using: composite
   steps:
-    - shell: bash
-      run: mkdir -p "${{ inputs.cache-directory }}"
+    - name: Create plugin cache directory
+      shell: bash
+      env:
+        CACHE_DIRECTORY: ${{ inputs.cache-directory }}
+      run: mkdir -p "$CACHE_DIRECTORY"
     - uses: actions/cache@v6
       name: Restore and save Terraform provider cache
       with:
