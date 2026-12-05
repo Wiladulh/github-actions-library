@@ -1,5 +1,5 @@
 name: Yarn cache
-description: Cache Yarn package archives.
+description: Cache Yarn Classic or Berry package archives.
 inputs:
   cache-version:
     description: Increment to invalidate this cache namespace.
@@ -10,7 +10,12 @@ runs:
   steps:
     - id: yarn-cache
       shell: bash
-      run: echo "dir=$(yarn cache dir)" >> "$GITHUB_OUTPUT"
+      run: |
+        cache_dir="$(yarn config get cacheFolder 2>/dev/null || true)"
+        if [ -z "$cache_dir" ] || [ "$cache_dir" = "undefined" ] || [ "$cache_dir" = "null" ]; then
+          cache_dir="$(yarn cache dir)"
+        fi
+        echo "dir=$cache_dir" >> "$GITHUB_OUTPUT"
     - uses: actions/cache@v6
       name: Restore and save Yarn cache
       with:
