@@ -1,0 +1,21 @@
+name: vcpkg cache
+description: Cache vcpkg binary archives. Set VCPKG_DEFAULT_BINARY_CACHE to the same directory in the build job.
+inputs:
+  cache-directory:
+    description: Directory used by VCPKG_DEFAULT_BINARY_CACHE.
+    required: false
+    default: ~/.cache/vcpkg/archives
+  cache-version:
+    description: Increment to invalidate this cache namespace.
+    required: false
+    default: '1'
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v6
+      name: Restore and save vcpkg binary cache
+      with:
+        path: ${{ inputs.cache-directory }}
+        key: ${{ runner.os }}-${{ runner.arch }}-vcpkg-v${{ inputs.cache-version }}-${{ hashFiles('**/vcpkg.json', '**/vcpkg-configuration.json', '**/vcpkg-lock.json') }}
+        restore-keys: |
+          ${{ runner.os }}-${{ runner.arch }}-vcpkg-v${{ inputs.cache-version }}-
