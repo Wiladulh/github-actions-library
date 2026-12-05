@@ -1,0 +1,21 @@
+name: Elixir and Hex cache
+description: Cache Hex packages and compiled build dependencies.
+inputs:
+  cache-version:
+    description: Increment to invalidate this cache namespace.
+    required: false
+    default: '1'
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v6
+      name: Restore and save Hex and Mix cache
+      with:
+        path: |
+          ~/.hex
+          ~/.cache/rebar3
+          deps
+          _build
+        key: ${{ runner.os }}-${{ runner.arch }}-mix-v${{ inputs.cache-version }}-${{ hashFiles('**/mix.lock', '**/mix.exs') }}
+        restore-keys: |
+          ${{ runner.os }}-${{ runner.arch }}-mix-v${{ inputs.cache-version }}-
