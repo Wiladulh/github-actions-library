@@ -1,0 +1,21 @@
+name: Bundler cache
+description: Cache Ruby gems installed in the configured Bundler path.
+inputs:
+  cache-path:
+    description: Directory configured through BUNDLE_PATH or bundle config path.
+    required: false
+    default: vendor/bundle
+  cache-version:
+    description: Increment to invalidate this cache namespace.
+    required: false
+    default: '1'
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v6
+      name: Restore and save Bundler gems
+      with:
+        path: ${{ inputs.cache-path }}
+        key: ${{ runner.os }}-${{ runner.arch }}-bundler-v${{ inputs.cache-version }}-${{ hashFiles('**/Gemfile', '**/Gemfile.lock') }}
+        restore-keys: |
+          ${{ runner.os }}-${{ runner.arch }}-bundler-v${{ inputs.cache-version }}-
