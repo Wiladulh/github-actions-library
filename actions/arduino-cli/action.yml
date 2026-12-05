@@ -1,0 +1,20 @@
+name: Arduino CLI cache
+description: Cache Arduino CLI cores, toolchains, and installed libraries.
+inputs:
+  cache-version:
+    description: Increment to invalidate this cache namespace.
+    required: false
+    default: '1'
+runs:
+  using: composite
+  steps:
+    - id: arduino-data
+      shell: bash
+      run: echo "dir=$(arduino-cli config get directories.data)" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@v6
+      name: Restore and save Arduino CLI data
+      with:
+        path: ${{ steps.arduino-data.outputs.dir }}
+        key: ${{ runner.os }}-${{ runner.arch }}-arduino-cli-v${{ inputs.cache-version }}-${{ hashFiles('**/arduino-cli.yaml', '**/sketch.yaml', '**/*.ino') }}
+        restore-keys: |
+          ${{ runner.os }}-${{ runner.arch }}-arduino-cli-v${{ inputs.cache-version }}-
