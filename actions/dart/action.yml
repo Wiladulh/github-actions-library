@@ -1,0 +1,20 @@
+name: Dart and Flutter pub cache
+description: Cache Dart pub package downloads. Does not cache Flutter SDK installations.
+inputs:
+  cache-version:
+    description: Increment to invalidate this cache namespace.
+    required: false
+    default: '1'
+runs:
+  using: composite
+  steps:
+    - id: pub-cache
+      shell: bash
+      run: echo "dir=$(dart pub cache --directory 2>/dev/null || printf '%s' "$HOME/.pub-cache")" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@v6
+      name: Restore and save pub cache
+      with:
+        path: ${{ steps.pub-cache.outputs.dir }}
+        key: ${{ runner.os }}-${{ runner.arch }}-pub-v${{ inputs.cache-version }}-${{ hashFiles('**/pubspec.lock', '**/pubspec.yaml') }}
+        restore-keys: |
+          ${{ runner.os }}-${{ runner.arch }}-pub-v${{ inputs.cache-version }}-
