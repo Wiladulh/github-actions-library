@@ -1,27 +1,86 @@
-name: Validate composite actions
+name: Validate reusable cache actions
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
-  validate:
+  metadata:
+    name: Validate action metadata
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - name: Validate action metadata YAML
+      - name: Validate every composite action
         shell: bash
         run: |
           ruby -e '
             require "yaml"
             files = Dir.glob("actions/**/action.yml").sort
-            abort "No composite action metadata found" if files.empty?
+            abort "No action metadata found" if files.empty?
             files.each do |file|
               data = YAML.safe_load_file(file)
+              abort "#{file}: missing name" unless data["name"].is_a?(String) && !data["name"].empty?
+              abort "#{file}: missing description" unless data["description"].is_a?(String) && !data["description"].empty?
               abort "#{file}: expected composite action" unless data.dig("runs", "using") == "composite"
-              abort "#{file}: missing steps" unless data.dig("runs", "steps").is_a?(Array) && !data.dig("runs", "steps").empty?
+              steps = data.dig("runs", "steps")
+              abort "#{file}: missing steps" unless steps.is_a?(Array) && !steps.empty?
+              steps.each_with_index do |step, index|
+                abort "#{file}: step #{index + 1} has neither uses nor run" unless step.key?("uses") || step.key?("run")
+                abort "#{file}: step #{index + 1} run command has no shell" if step.key?("run") && !step.key?("shell")
+              end
               puts "OK #{file}"
             end
+            puts "Validated #{files.length} composite actions"
           '
+
+  platformio-smoke:
+    name: PlatformIO cache and ESP32 compile smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Restore PlatformIO cache
+        uses: ./actions/platformio
+      - name: Install PlatformIO CLI
+        run: python -m pip install --upgrade platformio
+      - name: Create minimal ESP32 Arduino project
+        shell: bash
+        run: |
+          mkdir -p .cache-smoke/src
+          cat > .cache-smoke/platformio.ini <<'EOF'
+          [env:esp32dev]
+          platform = espressif32
+          board = esp32dev
+          framework = arduino
+          EOF
+          cat > .cache-smoke/src/main.cpp <<'EOF'
+          #include <Arduino.h>
+          void setup() { pinMode(2, OUTPUT); }
+          void loop() { digitalWrite(2, !digitalRead(2)); delay(500); }
+          EOF
+      - name: Compile ESP32 firmware
+        working-directory: .cache-smoke
+        run: pio run
+
+  universal-smoke:
+    name: Universal cache smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Create cache fixture
+        shell: bash
+        run: |
+          mkdir -p .cache-smoke
+          printf 'universal-cache-smoke\n' > .cache-smoke/fixture.txt
+      - name: Restore and save universal cache
+        uses: ./actions/universal
+        with:
+          name: universal-smoke
+          path: .cache-smoke
+          key: ${{ runner.os }}-${{ runner.arch }}-universal-smoke-v1-${{ hashFiles('.cache-smoke/fixture.txt') }}
