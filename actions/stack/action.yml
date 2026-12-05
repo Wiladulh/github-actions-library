@@ -1,0 +1,19 @@
+name: Haskell Stack cache
+description: Cache Stack snapshots, package indexes, and build artifacts.
+inputs:
+  cache-version:
+    description: Increment to invalidate this cache namespace.
+    required: false
+    default: '1'
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v6
+      name: Restore and save Stack cache
+      with:
+        path: |
+          ~/.stack
+          .stack-work
+        key: ${{ runner.os }}-${{ runner.arch }}-stack-v${{ inputs.cache-version }}-${{ hashFiles('**/stack.yaml', '**/stack.yaml.lock', '**/*.cabal') }}
+        restore-keys: |
+          ${{ runner.os }}-${{ runner.arch }}-stack-v${{ inputs.cache-version }}-
