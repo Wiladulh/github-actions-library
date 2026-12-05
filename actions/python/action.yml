@@ -1,0 +1,20 @@
+name: Python pip cache
+description: Cache pip package downloads and wheels, not virtual environments.
+inputs:
+  cache-version:
+    description: Increment to invalidate this cache namespace.
+    required: false
+    default: '1'
+runs:
+  using: composite
+  steps:
+    - id: pip-cache
+      shell: bash
+      run: echo "dir=$(python -m pip cache dir)" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@v6
+      name: Restore and save pip cache
+      with:
+        path: ${{ steps.pip-cache.outputs.dir }}
+        key: ${{ runner.os }}-${{ runner.arch }}-pip-v${{ inputs.cache-version }}-${{ hashFiles('**/requirements*.txt', '**/pyproject.toml', '**/poetry.lock', '**/Pipfile.lock', '**/uv.lock', '**/pdm.lock') }}
+        restore-keys: |
+          ${{ runner.os }}-${{ runner.arch }}-pip-v${{ inputs.cache-version }}-
