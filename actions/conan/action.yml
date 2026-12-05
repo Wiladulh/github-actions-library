@@ -1,0 +1,20 @@
+name: Conan cache
+description: Cache Conan 2 package downloads and binaries.
+inputs:
+  cache-version:
+    description: Increment to invalidate this cache namespace.
+    required: false
+    default: '1'
+runs:
+  using: composite
+  steps:
+    - id: conan-cache
+      shell: bash
+      run: echo "dir=$(conan config home)" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@v6
+      name: Restore and save Conan cache
+      with:
+        path: ${{ steps.conan-cache.outputs.dir }}
+        key: ${{ runner.os }}-${{ runner.arch }}-conan2-v${{ inputs.cache-version }}-${{ hashFiles('**/conanfile.py', '**/conanfile.txt', '**/conan.lock', '**/profile*') }}
+        restore-keys: |
+          ${{ runner.os }}-${{ runner.arch }}-conan2-v${{ inputs.cache-version }}-
