@@ -1,0 +1,23 @@
+name: Terraform plugin cache
+description: Cache Terraform provider plugins. Configure TF_PLUGIN_CACHE_DIR to this path before running Terraform.
+inputs:
+  cache-directory:
+    description: Directory used by TF_PLUGIN_CACHE_DIR.
+    required: false
+    default: ~/.terraform.d/plugin-cache
+  cache-version:
+    description: Increment to invalidate this cache namespace.
+    required: false
+    default: '1'
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: mkdir -p "${{ inputs.cache-directory }}"
+    - uses: actions/cache@v6
+      name: Restore and save Terraform provider cache
+      with:
+        path: ${{ inputs.cache-directory }}
+        key: ${{ runner.os }}-${{ runner.arch }}-terraform-v${{ inputs.cache-version }}-${{ hashFiles('**/.terraform.lock.hcl') }}
+        restore-keys: |
+          ${{ runner.os }}-${{ runner.arch }}-terraform-v${{ inputs.cache-version }}-
