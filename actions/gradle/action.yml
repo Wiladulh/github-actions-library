@@ -1,0 +1,19 @@
+name: Gradle cache
+description: Cache Gradle dependency artifacts and wrapper distributions.
+inputs:
+  cache-version:
+    description: Increment to invalidate this cache namespace.
+    required: false
+    default: '1'
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v6
+      name: Restore and save Gradle cache
+      with:
+        path: |
+          ~/.gradle/caches
+          ~/.gradle/wrapper
+        key: ${{ runner.os }}-${{ runner.arch }}-gradle-v${{ inputs.cache-version }}-${{ hashFiles('**/*.gradle', '**/*.gradle.kts', '**/gradle-wrapper.properties', '**/gradle.lockfile', '**/libs.versions.toml') }}
+        restore-keys: |
+          ${{ runner.os }}-${{ runner.arch }}-gradle-v${{ inputs.cache-version }}-
