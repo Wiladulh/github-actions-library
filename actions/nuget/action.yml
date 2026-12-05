@@ -1,0 +1,20 @@
+name: NuGet cache
+description: Cache NuGet global packages directory.
+inputs:
+  cache-version:
+    description: Increment to invalidate this cache namespace.
+    required: false
+    default: '1'
+runs:
+  using: composite
+  steps:
+    - id: nuget-cache
+      shell: bash
+      run: echo "dir=$(dotnet nuget locals global-packages --list | sed 's/^global-packages: //')" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@v6
+      name: Restore and save NuGet cache
+      with:
+        path: ${{ steps.nuget-cache.outputs.dir }}
+        key: ${{ runner.os }}-${{ runner.arch }}-nuget-v${{ inputs.cache-version }}-${{ hashFiles('**/*.csproj', '**/*.fsproj', '**/packages.lock.json', '**/Directory.Packages.props') }}
+        restore-keys: |
+          ${{ runner.os }}-${{ runner.arch }}-nuget-v${{ inputs.cache-version }}-
