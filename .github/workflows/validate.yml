@@ -1,0 +1,27 @@
+name: Validate composite actions
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Validate action metadata YAML
+        shell: bash
+        run: |
+          ruby -e '
+            require "yaml"
+            files = Dir.glob("actions/**/action.yml").sort
+            abort "No composite action metadata found" if files.empty?
+            files.each do |file|
+              data = YAML.safe_load_file(file)
+              abort "#{file}: expected composite action" unless data.dig("runs", "using") == "composite"
+              abort "#{file}: missing steps" unless data.dig("runs", "steps").is_a?(Array) && !data.dig("runs", "steps").empty?
+              puts "OK #{file}"
+            end
+          '
