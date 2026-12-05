@@ -1,0 +1,19 @@
+name: PlatformIO cache
+description: Cache PlatformIO platforms, frameworks, toolchains, libraries, and pip downloads.
+inputs:
+  cache-version:
+    description: Increment to invalidate this cache namespace.
+    required: false
+    default: '1'
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v6
+      name: Restore and save PlatformIO packages
+      with:
+        path: |
+          ~/.platformio
+          ~/.cache/pip
+        key: ${{ runner.os }}-${{ runner.arch }}-platformio-v${{ inputs.cache-version }}-${{ hashFiles('**/platformio.ini', '**/requirements*.txt', '**/pyproject.toml') }}
+        restore-keys: |
+          ${{ runner.os }}-${{ runner.arch }}-platformio-v${{ inputs.cache-version }}-
