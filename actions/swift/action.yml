@@ -1,0 +1,19 @@
+name: SwiftPM cache
+description: Cache Swift Package Manager checkouts and build products.
+inputs:
+  cache-version:
+    description: Increment to invalidate this cache namespace.
+    required: false
+    default: '1'
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v6
+      name: Restore and save SwiftPM cache
+      with:
+        path: |
+          .build
+          ~/Library/Developer/Xcode/DerivedData
+        key: ${{ runner.os }}-${{ runner.arch }}-swiftpm-v${{ inputs.cache-version }}-${{ hashFiles('**/Package.swift', '**/Package.resolved') }}
+        restore-keys: |
+          ${{ runner.os }}-${{ runner.arch }}-swiftpm-v${{ inputs.cache-version }}-
